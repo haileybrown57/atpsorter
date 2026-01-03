@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ATP Top 50 Sorter</title>
+  <style>
+    :root {
+      --ink:#111;
+      --muted:#555;
+      --bg:#fff;
+      --card:#fff;
+      --border:#111;
+      --shadow: 0 1px 0 rgba(0,0,0,.12);
+      --gap:18px;
+    }
+
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--ink);
+      font-family: "Times New Roman", Times, serif;
+    }
+
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+      text-align:center;
+    }
+
+    h1{
+      margin: 6px 0 10px;
+      font-size: 44px;
+      letter-spacing: .5px;
+    }
+
+    .subtitle{
+      margin: 0 auto 10px;
+      max-width: 760px;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    .note{
+      margin: 0 auto 22px;
+      max-width: 760px;
+      font-size: 20px;
+      color: var(--muted);
+    }
+
+    .battle{
+      margin: 18px 0 18px;
+      font-size: 34px;
+      font-weight: 700;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 220px 1fr;
+      gap: var(--gap);
+      align-items: stretch;
+      justify-items: stretch;
+      margin-top: 6px;
+    }
+
+    .choice{
+      border: 2px solid var(--border);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      cursor:pointer;
+      display:flex;
+      flex-direction: column;
+      justify-content:center;
+      align-items:center;
+      padding: 18px 14px;
+      min-height: 320px;
+      user-select:none;
+    }
+
+    .choice:hover{
+      transform: translateY(-1px);
+    }
+
+    .choice:active{
+      transform: translateY(0px);
+    }
+
+    .player-img{
+      width: 210px;
+      height: 210px;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      background: #f2f2f2;
+    }
+
+    .player-name{
+      margin-top: 16px;
+      font-size: 34px;
+      line-height: 1.05;
+    }
+
+    .middle{
+      display:flex;
+      flex-direction: column;
+      gap: var(--gap);
+    }
+
+    .middleBtn{
+      border: 2px solid var(--border);
+      background: #fff;
+      box-shadow: var(--shadow);
+      cursor:pointer;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      font-size: 26px;
+      min-height: 150px;
+      padding: 18px 12px;
+      user-select:none;
+    }
+
+    .middleBtn:hover{ transform: translateY(-1px); }
+    .middleBtn:active{ transform: translateY(0px); }
+
+    .controls{
+      display:flex;
+      gap: 18px;
+      justify-content:center;
+      margin: 26px 0 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrlBtn{
+      border: 2px solid var(--border);
+      background:#fff;
+      box-shadow: var(--shadow);
+      cursor:pointer;
+      padding: 14px 26px;
+      font-size: 26px;
+      user-select:none;
+    }
+
+    .ctrlBtn:hover{ transform: translateY(-1px); }
+    .ctrlBtn:active{ transform: translateY(0px); }
+
+    #resultField{
+      margin-top: 18px;
+    }
+
+    table{
+      margin: 0 auto;
+      border-collapse: collapse;
+      font-size: 20px;
+      min-width: 360px;
+    }
+    th, td{
+      border: 1px solid #111;
+      padding: 8px 10px;
+      text-align:left;
+    }
+    th{
+      background:#111;
+      color:#fff;
+      text-align:center;
+    }
+    td.rank{
+      text-align:center;
+      width:70px;
+    }
+
+    .footer{
+      margin-top: 22px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px){
+      .grid{
+        grid-template-columns: 1fr;
+      }
+      .middle{
+        flex-direction: row;
+      }
+      .middleBtn{
+        min-height: 90px;
+        flex:1;
+      }
+      .choice{
+        min-height: 260px;
+      }
+      .player-name{
+        font-size: 30px;
+      }
+      h1{ font-size: 38px; }
+      .battle{ font-size: 28px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h1>ATP TOP 50 SORTER</h1>
+    <div class="subtitle">Pick the player you prefer in each matchup to generate your personal ranking.</div>
+    <div class="note">Note: frequent ties or “no opinion” will reduce ranking precision.</div>
+
+    <div id="battleNumber" class="battle">battle #1<br />0% sorted.</div>
+
+    <div class="grid" aria-live="polite">
+      <div id="leftField" class="choice" role="button" tabindex="0" aria-label="Choose left player"></div>
+
+      <div class="middle">
+        <div id="bothBtn" class="middleBtn" role="button" tabindex="0">I like both</div>
+        <div id="noBtn" class="middleBtn" role="button" tabindex="0">no opinion</div>
+      </div>
+
+      <div id="rightField" class="choice" role="button" tabindex="0" aria-label="Choose right player"></div>
+    </div>
+
+    <div class="controls">
+      <button id="resetBtn" class="ctrlBtn" type="button">Reset</button>
+      <button id="shuffleBtn" class="ctrlBtn" type="button">Shuffle &amp; Reset</button>
+    </div>
+
+    <div id="resultField"></div>
+
+    <div class="footer">ATP Top 50 singles sorter (hosted on GitHub Pages, embed in Tumblr via iframe).</div>
+  </div>
+
+<script>
+  // ===== Player list (Top 50) =====
+  // Headshots: https://www.atptour.com/-/media/alias/player-headshot/{code}
+  const players = [
+    { name: "Carlos Alcaraz", code: "a0e2" },
+    { name: "Jannik Sinner", code: "s0ag" },
+    { name: "Alexander Zverev", code: "z355" },
+    { name: "Novak Djokovic", code: "d643" },
+    { name: "Felix Auger-Aliassime", code: "ag37" },
+    { name: "Taylor Fritz", code: "fb98" },
+    { name: "Alex de Minaur", code: "dh58" },
+    { name: "Lorenzo Musetti", code: "m0ej" },
+    { name: "Ben Shelton", code: "s0s1" },
+    { name: "Jack Draper", code: "d0co" },
+    { name: "Alexander Bublik", code: "bk92" },
+    { name: "Casper Ruud", code: "rh16" },
+    { name: "Daniil Medvedev", code: "mm58" },
+    { name: "Alejandro Davidovich Fokina", code: "dh50" },
+    { name: "Holger Rune", code: "r0dg" },
+    { name: "Andrey Rublev", code: "re44" },
+    { name: "Karen Khachanov", code: "ke29" },
+    { name: "Jiri Lehecka", code: "l0bv" },
+    { name: "Jakub Mensik", code: "m0ni" },
+    { name: "Tommy Paul", code: "pl56" },
+    { name: "Francisco Cerundolo", code: "c0au" },
+    { name: "Flavio Cobolli", code: "c0e9" },
+    { name: "Denis Shapovalov", code: "su55" },
+    { name: "Joao Fonseca", code: "f0fv" },
+    { name: "Luciano Darderi", code: "d0fj" },
+    { name: "Tallon Griekspoor", code: "gj37" },
+    { name: "Cameron Norrie", code: "n771" },
+    { name: "Learner Tien", code: "t0ha" },
+    { name: "Arthur Rinderknech", code: "rc91" },
+    { name: "Frances Tiafoe", code: "td51" },
+    { name: "Valentin Vacherot", code: "va25" },
+    { name: "Tomas Machac", code: "m0fh" },
+    { name: "Jaume Munar", code: "mu94" },
+    { name: "Corentin Moutet", code: "mw02" },
+    { name: "Brandon Nakashima", code: "n0ae" },
+    { name: "Stefanos Tsitsipas", code: "te51" },
+    { name: "Ugo Humbert", code: "hh26" },
+    { name: "Alex Michelsen", code: "m0qi" },
+    { name: "Arthur Fils", code: "f0f1" },
+    { name: "Lorenzo Sonego", code: "su87" },
+    { name: "Gabriel Diallo", code: "d0f6" },
+    { name: "Zizou Bergs", code: "bu13" },
+    { name: "Alexandre Muller", code: "mp20" },
+    { name: "Grigor Dimitrov", code: "d875" },
+    { name: "Sebastian Baez", code: "b0bi" },
+    { name: "Daniel Altmaier", code: "ae14" },
+    { name: "Nuno Borges", code: "bt72" },
+    { name: "Sebastian Korda", code: "k0ah" },
+    { name: "Camilo Ugo Carabelli", code: "u182" },
+    { name: "Jenson Brooksby", code: "b0cd" },
+  ];
+
+  // ===== Original-style merge-sort bracket sorter =====
+  let namMember = players.map(p => p.name);
+  let codeMember = players.map(p => p.code);
+
+  let lstMember = [];
+  let parent = [];
+  let equal = [];
+  let rec = [];
+  let cmp1, cmp2;
+  let head1, head2;
+  let nrec;
+  let numQuestion;
+  let totalSize;
+  let finishSize;
+  let finishFlag;
+
+  function initList(shuffle=false){
+    // optional shuffle
+    let indices = Array.from({length: namMember.length}, (_,i)=>i);
+    if (shuffle) indices = shuffleArray(indices);
+
+    lstMember = [];
+    parent = [];
+    equal = [];
+    rec = [];
+
+    let n = 0;
+    lstMember[n] = indices.slice();
+    parent[n] = -1;
+    totalSize = 0;
+    n++;
+
+    for (let i=0; i<lstMember.length; i++){
+      if (lstMember[i].length >= 2){
+        const mid = Math.ceil(lstMember[i].length / 2);
+
+        lstMember[n] = lstMember[i].slice(0, mid);
+        totalSize += lstMember[n].length;
+        parent[n] = i;
+        n++;
+
+        lstMember[n] = lstMember[i].slice(mid);
+        totalSize += lstMember[n].length;
+        parent[n] = i;
+        n++;
+      }
+    }
+
+    for (let i=0; i<namMember.length; i++) rec[i] = 0;
+    nrec = 0;
+
+    for (let i=0; i<=namMember.length; i++) equal[i] = -1;
+
+    cmp1 = lstMember.length - 2;
+    cmp2 = lstMember.length - 1;
+    head1 = 0;
+    head2 = 0;
+    numQuestion = 1;
+    finishSize = 0;
+    finishFlag = 0;
+
+    document.getElementById("resultField").innerHTML = "";
+  }
+
+  // flag: -1 left, 0 tie, 1 right
+  function sortList(flag){
+    if (finishFlag) return;
+
+    if (flag < 0){
+      rec[nrec] = lstMember[cmp1][head1];
+      head1++; nrec++; finishSize++;
+      while (equal[rec[nrec-1]] !== -1){
+        rec[nrec] = lstMember[cmp1][head1];
+        head1++; nrec++; finishSize++;
+      }
+    } else if (flag > 0){
+      rec[nrec] = lstMember[cmp2][head2];
+      head2++; nrec++; finishSize++;
+      while (equal[rec[nrec-1]] !== -1){
+        rec[nrec] = lstMember[cmp2][head2];
+        head2++; nrec++; finishSize++;
+      }
+    } else {
+      rec[nrec] = lstMember[cmp1][head1];
+      head1++; nrec++; finishSize++;
+      while (equal[rec[nrec-1]] !== -1){
+        rec[nrec] = lstMember[cmp1][head1];
+        head1++; nrec++; finishSize++;
+      }
+
+      equal[rec[nrec-1]] = lstMember[cmp2][head2];
+
+      rec[nrec] = lstMember[cmp2][head2];
+      head2++; nrec++; finishSize++;
+      while (equal[rec[nrec-1]] !== -1){
+        rec[nrec] = lstMember[cmp2][head2];
+        head2++; nrec++; finishSize++;
+      }
+    }
+
+    // flush remaining
+    if (head1 < lstMember[cmp1].length && head2 === lstMember[cmp2].length){
+      while (head1 < lstMember[cmp1].length){
+        rec[nrec] = lstMember[cmp1][head1];
+        head1++; nrec++; finishSize++;
+      }
+    } else if (head1 === lstMember[cmp1].length && head2 < lstMember[cmp2].length){
+      while (head2 < lstMember[cmp2].length){
+        rec[nrec] = lstMember[cmp2][head2];
+        head2++; nrec++; finishSize++;
+      }
+    }
+
+    // merge complete
+    if (head1 === lstMember[cmp1].length && head2 === lstMember[cmp2].length){
+      for (let i=0; i<lstMember[cmp1].length + lstMember[cmp2].length; i++){
+        lstMember[parent[cmp1]][i] = rec[i];
+      }
+      lstMember.pop();
+      lstMember.pop();
+      cmp1 -= 2;
+      cmp2 -= 2;
+      head1 = 0;
+      head2 = 0;
+
+      for (let i=0; i<namMember.length; i++) rec[i] = 0;
+      nrec = 0;
+    }
+
+    if (cmp1 < 0){
+      const str = "battle #" + (numQuestion-1) + "<br>" + Math.floor(finishSize*100/totalSize) + "% sorted.";
+      document.getElementById("battleNumber").innerHTML = str;
+      showResult();
+      finishFlag = 1;
+    } else {
+      showImage();
+    }
+  }
+
+  function showResult(){
+    let ranking = 1;
+    let sameRank = 1;
+    let html = "";
+
+    html += "<table>";
+    html += "<tr><th>rank</th><th>player</th></tr>";
+
+    for (let i=0; i<namMember.length; i++){
+      const idx = lstMember[0][i];
+      html += "<tr><td class='rank'>" + ranking + "</td><td>" + escapeHtml(namMember[idx]) + "</td></tr>";
+
+      if (i < namMember.length - 1){
+        if (equal[lstMember[0][i]] === lstMember[0][i+1]){
+          sameRank++;
+        } else {
+          ranking += sameRank;
+          sameRank = 1;
+        }
+      }
+    }
+
+    html += "</table>";
+    document.getElementById("resultField").innerHTML = html;
+
+    // clear cards
+    document.getElementById("leftField").innerHTML = "";
+    document.getElementById("rightField").innerHTML = "";
+  }
+
+  function showImage(){
+    const str0 = "battle #" + numQuestion + "<br>" + Math.floor(finishSize*100/totalSize) + "% sorted.";
+    document.getElementById("battleNumber").innerHTML = str0;
+
+    const leftIdx  = lstMember[cmp1][head1];
+    const rightIdx = lstMember[cmp2][head2];
+
+    renderPlayerCard("leftField", leftIdx);
+    renderPlayerCard("rightField", rightIdx);
+
+    numQuestion++;
+  }
+
+  function renderPlayerCard(elementId, idx){
+    const name = namMember[idx];
+    const code = codeMember[idx];
+    const imgUrl = "https://www.atptour.com/-/media/alias/player-headshot/" + encodeURIComponent(code);
+
+    const el = document.getElementById(elementId);
+    el.innerHTML = `
+      <img class="player-img" src="${imgUrl}" alt="${escapeAttr(name)}" loading="lazy"
+           onerror="this.style.opacity=0.35; this.alt='(headshot unavailable)';" />
+      <div class="player-name">${escapeHtml(name)}</div>
+    `;
+  }
+
+  function shuffleArray(arr){
+    const a = arr.slice();
+    for (let i=a.length-1; i>0; i--){
+      const j = Math.floor(Math.random() * (i+1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[m]));
+  }
+  function escapeAttr(s){ return escapeHtml(s).replace(/"/g, "&quot;"); }
+
+  // ===== Wire up UI =====
+  function bindClickAndKeys(el, fn){
+    el.addEventListener("click", fn);
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); }
+    });
+  }
+
+  const leftField = document.getElementById("leftField");
+  const rightField = document.getElementById("rightField");
+  const bothBtn = document.getElementById("bothBtn");
+  const noBtn = document.getElementById("noBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const shuffleBtn = document.getElementById("shuffleBtn");
+
+  bindClickAndKeys(leftField, () => sortList(-1));
+  bindClickAndKeys(rightField, () => sortList(1));
+  bindClickAndKeys(bothBtn, () => sortList(0));
+  bindClickAndKeys(noBtn, () => sortList(0));
+
+  resetBtn.addEventListener("click", () => { initList(false); showImage(); });
+  shuffleBtn.addEventListener("click", () => { initList(true); showImage(); });
+
+  // start
+  initList(false);
+  showImage();
+</script>
+</body>
+</html>
